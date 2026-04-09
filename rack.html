@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RACK — Moda Editorial</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cormorant:wght@700;800&family=EB+Garamond:ital@0;1&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #f5f0e8;
+    --warm: #ede6d6;
+    --sand: #d4c5a9;
+    --gold: #b8962e;
+    --gold-light: #d4aa44;
+    --bark: #8b6f3e;
+    --dark: #1a1510;
+    --muted: #7a6a52;
+    --ink: #2d2520;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'EB Garamond', serif;
+    font-size: 17px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* TEXTURE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.5;
+  }
+
+  /* ─── TOP BAR ─── */
+  .topbar {
+    background: var(--dark);
+    color: var(--sand);
+    text-align: center;
+    padding: 8px 2rem;
+    font-family: 'Jost', sans-serif;
+    font-size: 10px;
+    font-weight: 300;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+  }
+
+  /* ─── MASTHEAD ─── */
+  .masthead {
+    border-bottom: 1px solid var(--sand);
+    padding: 0 3rem;
+  }
+
+  .masthead-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 0 0.5rem;
+    border-bottom: 1px solid var(--sand);
+  }
+
+  .nav-side {
+    display: flex;
+    gap: 2rem;
+    font-family: 'Jost', sans-serif;
+    font-size: 10px;
+    font-weight: 300;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .nav-side a { text-decoration: none; color: inherit; transition: color 0.2s; }
+  .nav-side a:hover { color: var(--dark); }
+
+  .logo-wrap { text-align: center; flex: 1; }
+
+  .logo {
+    font-family: 'Cormorant', serif;
+    font-size: clamp(3.5rem, 9vw, 7rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--dark);
+    display: block;
+  }
+
+  .logo-sub {
+    font-family: 'Jost', sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: block;
+    margin-top: 4px;
+  }
+
+  .masthead-nav {
+    display: flex;
+    justify-content: center;
+    gap: 3rem;
+    padding: 0.9rem 0;
+    font-family: 'Jost', sans-serif;
+    font-size: 10px;
+    font-weight: 300;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .masthead-nav a { text-decoration: none; color: inherit; transition: color 0.2s; }
+  .masthead-nav a:hover { color: var(--dark); }
+
+  /* ─── HERO ─── */
+  .hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 90vh;
+    border-bottom: 1px solid var(--sand);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-image-col {
+    background: var(--warm);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* Stacked magazine effect - CSS art */
+  .vogue-stack {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .vogue-strip {
+    width: 100%;
+    padding: 18px 2.5rem;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid rgba(139,111,62,0.15);
+    position: relative;
+    overflow: hidden;
+    transition: padding-left 0.3s ease;
+  }
+
+  .vogue-strip:hover { padding-left: 3rem; }
+
+  .vogue-strip-title {
+    font-family: 'Cormorant', serif;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 0.9;
+    position: relative;
+    z-index: 1;
+  }
+
+  .vogue-strip-edition {
+    font-family: 'Jost', sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    position: absolute;
+    right: 2.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1;
+  }
+
+  .s1 { background: #1a1510; color: #c9a96e; }
+  .s1 .vogue-strip-edition { color: #6a5a3e; }
+
+  .s2 { background: #2d2823; color: #d4aa44; }
+  .s2 .vogue-strip-edition { color: #7a6a4e; }
+
+  .s3 { background: #3d1515; color: #c97070; }
+  .s3 .vogue-strip-edition { color: #7a3535; }
+
+  .s4 { background: #e8dfc8; color: #8b6f3e; }
+  .s4 .vogue-strip-edition { color: #b8a080; }
+
+  .s5 { background: #d4c8b0; color: #5a4828; }
+  .s5 .vogue-strip-edition { color: #8a7050; }
+
+  .s6 { background: #bfb5a0; color: #3d2e18; }
+  .s6 .vogue-strip-edition { color: #5a4830; }
+
+  .s7 { background: var(--cream); color: #2d2520; }
+  .s7 .vogue-strip-edition { color: var(--muted); }
+
+  /* Hero text */
+  .hero-text-col {
+    padding: 5rem 4rem 3rem 3.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+  }
+
+  .hero-issue {
+    font-family: 'Jost', sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .hero-issue::before {
+    content: '';
+    display: block;
+    width: 30px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  .hero-headline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.4rem, 4.5vw, 3.8rem);
+    font-weight: 300;
+    line-height: 1.1;
+    color: var(--dark);
+    margin-bottom: 1.8rem;
+    letter-spacing: -0.01em;
+  }
+
+  .hero-headline em {
+    font-style: italic;
+    color: var(--bark);
+    font-weight: 400;
+  }
+
+  .hero-body {
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--muted);
+    max-width: 380px;
+    margin-bottom: 2.5rem;
+    font-family: 'EB Garamond', serif;
+  }
+
+  .hero-byline {
+    font-family: 'Jost', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .hero-byline::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--sand);
+    max-width: 60px;
+  }
+
+  .btn-read {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Jost', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--dark);
+    text-decoration: none;
+    border-bottom: 1px solid var(--dark);
+    padding-bottom: 4px;
+    width: fit-content;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .btn-read:hover { color: var(--gold); border-color: var(--gold); }
+  .btn-read::after { content: '→'; font-size: 14px; }
+
+  /* large decorative number */
+  .hero-number {
+    position: absolute;
+    right: 2rem;
+    bottom: 2rem;
+    font-family: 'Cormorant', serif;
+    font-size: 10rem;
+    font-weight: 800;
+    color: var(--sand);
+    opacity: 0.3;
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* ─── DIVIDER ─── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 0 3rem;
+    margin: 2.5rem 0;
+  }
+
+  .divider-label {
+    font-family: 'Jost', sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .divider-line {
+    flex: 1;
+    height: 1px;
+    background: var(--sand);
+  }
+
+  /* ─── GRID 3 COL ─── */
+  .articles-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr;
+    gap: 0;
+    border-top: 1px solid var(--sand);
+    border-bottom: 1px solid var(--sand);
+    margin: 0 0 0 0;
+  }
+
+  .article-cell {
+    padding: 2.5rem 3rem;
+    border-right: 1px solid var(--sand);
+    transition: background 0.25s;
+    cursor: pointer;
+  }
+
+  .article-cell:last-child { border-right: none; }
+  .article-cell:hover { background: var(--warm); }
+
+  .a-tag {
+    font-family: 'Jost', sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--bark);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .a-tag::before {
+    content: '';
+    display: block;
+    width: 16px;
+    height: 1px;
+    background: var(--bark);
+  }
+
+  .a-title-lg {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.9rem;
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--dark);
+    margin-bottom: 1.2rem;
+    letter-spacing: -0.01em;
+  }
+
+  .a-title-lg em { font-style: italic; color: var(--bark); }
+
+  .a-title-sm {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    font-weight: 400;
+    line-height: 1.2;
+    color: var(--dark);
+    margin-bottom: 1rem;
+  }
+
+  .a-title-sm em { font-style: italic; }
+
+  .a-excerpt {
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+    font-family: 'EB Garamond', serif;
+  }
+
+  .a-meta {
+    font-family: 'Jost', sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--sand);
+    display: flex;
+    gap: 10px;
+  }
+
+  /* ─── HORIZONTAL STRIP ─── */
+  .strip-section {
+    background: var(--dark);
+    padding: 3rem;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+  }
+
+  .strip-piece {
+    padding: 0 2.5rem;
+    border-right: 1px solid rgba(212,197,169,0.15);
+    cursor: pointer;
+  }
+
+  .strip-piece:first-child { padding-left: 0; }
+  .strip-piece:last-child { border-right: none; }
+
+  .strip-n {
+    font-family: 'Cormorant', serif;
+    font-size: 3.5rem;
+    font-weight: 800;
+    color: rgba(184,150,46,0.25);
+    line-height: 1;
+    margin-bottom: 0.8rem;
+    display: block;
+  }
+
+  .strip-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-weight: 300;
+    color: var(--warm);
+    line-height: 1.3;
+    margin-bottom: 0.5rem;
+  }
+
+  .strip-sub {
+    font-family: 'Jost', sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--bark);
+  }
+
+  /* ─── PULLQUOTE ─── */
+  .pullquote-section {
+    padding: 5rem 3rem;
+    text-align: center;
+    border-bottom: 1px solid var(--sand);
+    position: relative;
+    background: var(--warm);
+    overflow: hidden;
+  }
+
+  /* Sunburst decoration */
+  .pullquote-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(184,150,46,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .pullquote-deco {
+    font-family: 'Cormorant', serif;
+    font-size: 8rem;
+    font-weight: 800;
+    color: var(--sand);
+    opacity: 0.4;
+    line-height: 0.7;
+    display: block;
+    margin-bottom: 1rem;
+  }
+
+  .pullquote-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.5rem, 3vw, 2.3rem);
+    font-style: italic;
+    font-weight: 300;
+    color: var(--dark);
+    max-width: 650px;
+    margin: 0 auto 1.5rem;
+    line-height: 1.35;
+  }
+
+  .pullquote-attr {
+    font-family: 'Jost', sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ─── NEWSLETTER ─── */
+  .newsletter-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid var(--sand);
+  }
+
+  .nl-left {
+    padding: 4rem 3rem;
+    border-right: 1px solid var(--sand);
+    background: var(--dark);
+    color: var(--warm);
+  }
+
+  .nl-tag {
+    font-family: 'Jost', sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    display: block;
+  }
+
+  .nl-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.5rem;
+    font-weight: 300;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+
+  .nl-title em { font-style: italic; color: var(--gold-light); }
+
+  .nl-body {
+    font-size: 14px;
+    color: rgba(237,230,214,0.6);
+    line-height: 1.7;
+    font-family: 'EB Garamond', serif;
+    max-width: 340px;
+  }
+
+  .nl-right {
+    padding: 4rem 3rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.2rem;
+  }
+
+  .nl-right label {
+    font-family: 'Jost', sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .nl-input {
+    width: 100%;
+    padding: 12px 0;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--sand);
+    font-family: 'EB Garamond', serif;
+    font-size: 16px;
+    color: var(--dark);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .nl-input:focus { border-bottom-color: var(--bark); }
+
+  .nl-input::placeholder { color: var(--sand); }
+
+  .nl-submit {
+    margin-top: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Jost', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    background: var(--dark);
+    color: var(--warm);
+    border: 1px solid var(--dark);
+    padding: 12px 28px;
+    cursor: pointer;
+    width: fit-content;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .nl-submit:hover { background: var(--bark); border-color: var(--bark); }
+
+  .nl-note {
+    font-size: 11px;
+    color: var(--sand);
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--warm);
+    border-top: 1px solid var(--sand);
+  }
+
+  .footer-main {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 0;
+    padding: 3.5rem 3rem 2rem;
+    border-bottom: 1px solid var(--sand);
+  }
+
+  .footer-brand { padding-right: 3rem; }
+
+  .footer-logo {
+    font-family: 'Cormorant', serif;
+    font-size: 3rem;
+    font-weight: 800;
+    color: var(--dark);
+    letter-spacing: -0.02em;
+    display: block;
+    margin-bottom: 1rem;
+  }
+
+  .footer-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    max-width: 220px;
+  }
+
+  .footer-col { padding: 0 1.5rem; }
+
+  .footer-col-title {
+    font-family: 'Jost', sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--bark);
+    margin-bottom: 1.2rem;
+    display: block;
+  }
+
+  .footer-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .footer-links a {
+    font-family: 'EB Garamond', serif;
+    font-size: 15px;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--dark); }
+
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.2rem 3rem;
+    font-family: 'Jost', sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--sand);
+  }
+
+  /* ─── ANIMATION ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-text-col > * {
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards;
+  }
+
+  .hero-text-col > *:nth-child(1) { animation-delay: 0.1s; }
+  .hero-text-col > *:nth-child(2) { animation-delay: 0.25s; }
+  .hero-text-col > *:nth-child(3) { animation-delay: 0.4s; }
+  .hero-text-col > *:nth-child(4) { animation-delay: 0.55s; }
+  .hero-text-col > *:nth-child(5) { animation-delay: 0.65s; }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .masthead { padding: 0 1.2rem; }
+    .nav-side { display: none; }
+    .hero { grid-template-columns: 1fr; }
+    .hero-image-col { min-height: 50vh; }
+    .hero-text-col { padding: 2.5rem 1.5rem; }
+    .articles-grid { grid-template-columns: 1fr; }
+    .article-cell { border-right: none; border-bottom: 1px solid var(--sand); }
+    .strip-section { grid-template-columns: 1fr 1fr; gap: 2rem; }
+    .strip-piece { border-right: none; padding: 0; }
+    .newsletter-section { grid-template-columns: 1fr; }
+    .nl-left { border-right: none; border-bottom: 1px solid rgba(212,197,169,0.2); }
+    .footer-main { grid-template-columns: 1fr 1fr; gap: 2rem; }
+    .divider { padding: 0 1.2rem; }
+    .articles-grid .article-cell { padding: 2rem 1.5rem; }
+    .strip-section { padding: 2rem 1.5rem; }
+    .pullquote-section { padding: 3rem 1.5rem; }
+    .newsletter-section .nl-left, .newsletter-section .nl-right { padding: 2.5rem 1.5rem; }
+    .footer-main { padding: 2.5rem 1.5rem 1.5rem; }
+    .footer-bottom { padding: 1rem 1.5rem; flex-direction: column; gap: 6px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">Abril 2026 &nbsp;·&nbsp; Volumen XII &nbsp;·&nbsp; Moda · Cultura · Impreso</div>
+
+<!-- MASTHEAD -->
+<header class="masthead">
+  <div class="masthead-top">
+    <nav class="nav-side">
+      <a href="#">Portadas</a>
+      <a href="#">Estilo</a>
+      <a href="#">Cultura</a>
+    </nav>
+    <div class="logo-wrap">
+      <span class="logo">RACK</span>
+      <span class="logo-sub">Revista de Moda Editorial</span>
+    </div>
+    <nav class="nav-side" style="justify-content: flex-end;">
+      <a href="#">Archivo</a>
+      <a href="#">Nosotras</a>
+      <a href="#">Buscar</a>
+    </nav>
+  </div>
+  <nav class="masthead-nav">
+    <a href="#">Portadas del mes</a>
+    <a href="#">Análisis</a>
+    <a href="#">Coleccionismo</a>
+    <a href="#">Directoras</a>
+    <a href="#">Ediciones especiales</a>
+    <a href="#">Archivo</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-image-col">
+    <div class="vogue-stack">
+      <div class="vogue-strip s1">
+        <span class="vogue-strip-title">VOGUE</span>
+        <span class="vogue-strip-edition">Deutsch</span>
+      </div>
+      <div class="vogue-strip s2">
+        <span class="vogue-strip-title">VOGUE</span>
+        <span class="vogue-strip-edition">Paris</span>
+      </div>
+      <div class="vogue-strip s3">
+        <span class="vogue-strip-title">VOGUE</span>
+        <span class="vogue-strip-edition">Italia</span>
+      </div>
+      <div class="vogue-strip s4">
+        <span class="vogue-strip-title">VOGUE</span>
+        <span class="vogue-strip-edition">US</span>
+      </div>
+      <div class="vogue-strip s5">
+        <span class="vogue-strip-title">VOGUE</span>
+        <span class="vogue-strip-edition">UK</span>
+      </div>
+      <div class="vogue-strip s6">
+        <span class="vogue-strip-title">VOGUE</span>
+        <span class="vogue-strip-edition">España</span>
+      </div>
+      <div class="vogue-strip s7">
+        <span class="vogue-strip-title">VOGUE</span>
+        <span class="vogue-strip-edition">Latam</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-text-col">
+    <div class="hero-issue">Ensayo de portada · Nº 01</div>
+    <h1 class="hero-headline">El rack que<br><em>define</em><br>una era</h1>
+    <p class="hero-body">Desde Vogue Deutsch hasta Italia. Siete portadas apiladas que cuentan la historia silenciosa de cómo una imagen puede cambiar lo que creemos sobre belleza, poder y moda.</p>
+    <div class="hero-byline">Por Elisa  Bernal</div>
+    <a href="#" class="btn-read">Leer el ensayo</a>
+    <div class="hero-number">I</div>
+  </div>
+</section>
+
+<!-- DIVIDER -->
+<div class="divider">
+  <span class="divider-label">Lo más reciente</span>
+  <div class="divider-line"></div>
+  <span class="divider-label">Abril 2026</span>
+</div>
+
+<!-- ARTICLES GRID -->
+<section class="articles-grid">
+  <div class="article-cell">
+    <div class="a-tag">Análisis · Portadas</div>
+    <h2 class="a-title-lg">Por qué Vogue <em>dejó de</em> sorprendernos</h2>
+    <p class="a-excerpt">Las portadas de moda solían ser un acontecimiento cultural. Hoy compiten con el scroll infinito. Exploramos qué significa eso para el futuro de la edición impresa y quiénes aún se atreven a romper el molde.</p>
+    <div class="a-meta"><span>Camila Torres</span><span>·</span><span>8 min lectura</span></div>
+  </div>
+  <div class="article-cell">
+    <div class="a-tag">Niche · Impreso</div>
+    <h2 class="a-title-sm">Las revistas que solo los <em>insiders</em> conocen</h2>
+    <p class="a-excerpt" style="font-size:13px;">CR Fashion Book, 10 Magazine, Novembre. Las publicaciones que se niegan a ceder al algoritmo.</p>
+    <div class="a-meta"><span>5 min</span></div>
+  </div>
+  <div class="article-cell">
+    <div class="a-tag">Historia · Archivo</div>
+    <h2 class="a-title-sm">El quiosco como <em>museo</em></h2>
+    <p class="a-excerpt" style="font-size:13px;">Coleccionar revistas de moda: qué hace que una portada valga más que el contenido que guarda.</p>
+    <div class="a-meta"><span>6 min</span></div>
+  </div>
+</section>
+
+<!-- DARK STRIP -->
+<section class="strip-section">
+  <div class="strip-piece">
+    <span class="strip-n">01</span>
+    <div class="strip-title">La portada de Anna Wintour que cambió todo</div>
+    <div class="strip-sub">Historia · 1988</div>
+  </div>
+  <div class="strip-piece">
+    <span class="strip-n">02</span>
+    <div class="strip-title">Bazaar vs. Vogue: el duelo de medio siglo</div>
+    <div class="strip-sub">Análisis · Archivo</div>
+  </div>
+  <div class="strip-piece">
+    <span class="strip-n">03</span>
+    <div class="strip-title">Revistas de moda latinoamericanas que importan</div>
+    <div class="strip-sub">Niche · Regional</div>
+  </div>
+  <div class="strip-piece">
+    <span class="strip-n">04</span>
+    <div class="strip-title">El regreso del impreso: Gen Z compra revistas</div>
+    <div class="strip-sub">Tendencia · 2026</div>
+  </div>
+</section>
+
+<!-- PULLQUOTE -->
+<section class="pullquote-section">
+  <span class="pullquote-deco">"</span>
+  <p class="pullquote-text">Una gran portada de revista no te vende ropa. Te vende el deseo de ser otra persona, por un instante.</p>
+  <span class="pullquote-attr">— Carine Roitfeld, ex directora creativa de Vogue Paris</span>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="newsletter-section">
+  <div class="nl-left">
+    <span class="nl-tag">Newsletter semanal</span>
+    <h2 class="nl-title">El Rack<br><em>Weekly</em></h2>
+    <p class="nl-body">Cada semana: una portada, un ensayo, una obsesión. Moda editorial niche directo a tu inbox. Sin algoritmos, sin filtros.</p>
+  </div>
+  <div class="nl-right">
+    <label>Tu nombre</label>
+    <input class="nl-input" type="text" placeholder="Como quieres que te llamemos" />
+    <label>Correo electrónico</label>
+    <input class="nl-input" type="email" placeholder="tu@correo.com" />
+    <button class="nl-submit">Suscribirme →</button>
+    <span class="nl-note">Sin spam. Sin compromisos. Solo moda que vale la pena leer.</span>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-main">
+    <div class="footer-brand">
+      <span class="footer-logo">RACK</span>
+      <p class="footer-desc">Un blog de moda niche para quienes prefieren el papel sobre el feed. Análisis, historia y obsesiones editoriales desde Ciudad de México.</p>
+    </div>
+    <div class="footer-col">
+      <span class="footer-col-title">Secciones</span>
+      <div class="footer-links">
+        <a href="#">Portadas</a>
+        <a href="#">Estilo</a>
+        <a href="#">Cultura</a>
+        <a href="#">Archivo</a>
+        <a href="#">Directoras</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <span class="footer-col-title">Nosotras</span>
+      <div class="footer-links">
+        <a href="#">Sobre RACK</a>
+        <a href="#">Colabora</a>
+        <a href="#">Anunciantes</a>
+        <a href="#">Contacto</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <span class="footer-col-title">Legal</span>
+      <div class="footer-links">
+        <a href="#">Términos y condiciones</a>
+        <a href="#">Política de privacidad</a>
+        <a href="#">Cookies</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 RACK — Moda Editorial</span>
+    <span>Hecho con obsesión en México</span>
+    <span>Vol. XII · Abril 2026</span>
+  </div>
+</footer>
+
+</body>
+</html>
